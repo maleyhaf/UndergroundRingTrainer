@@ -107,11 +107,13 @@ namespace FightTrainer.Game
             if (game.Recorder.IsRecording) status += "<color=#ff5555>● REC " + game.Recorder.SampleCount + " samples</color>   ";
             if (game.Paused) status += "PAUSED   ";
             if (game.SlowMotion) status += "SLOW-MO   ";
+            string brainColor = game.Brain.Training ? "#ffcc33" : game.Brain.Connected && game.Brain.Trained ? "#66dd77" : "#aaaaaa";
+            status += "<color=" + brainColor + ">" + game.Brain.StatusMessage + "</color>";
             GUIStyle rich = new GUIStyle(small) { richText = true };
             GUI.Label(new Rect(0, H - 56, w, 22), status, rich);
             GUI.Label(new Rect(0, H - 32, w, 22),
                 "WASD move (double-tap = dash)  ·  J jab  ·  K heavy  ·  L block  ·  Space dodge  ·  " +
-                "M minimap  ·  F1 debug  ·  F2 slow-mo  ·  P pause  ·  R record  ·  Tab AI vs AI  ·  F5 new fight", small);
+                "M minimap  ·  F1 debug  ·  F2 slow-mo  ·  P pause  ·  R record  ·  T train brain  ·  Tab you / brain / rookie  ·  F5 new fight", small);
         }
 
         private void CornerBreak(FightMatch m, float w)

@@ -16,12 +16,16 @@ namespace FightTrainer.Game
     /// a side view with depth (further back in the ring = higher on screen) plus a top-down minimap.
     ///
     /// Hotkeys: F1 debug overlay · F2 slow motion · P pause · F5 new fight · M minimap size ·
-    ///          Tab swap you <-> Rookie AI (watch AI vs AI) · R start/stop recording
+    ///          Tab cycle who drives your fighter: You -> Trained brain -> Rookie AI ·
+    ///          R start/stop recording · T train the brain on your recordings (needs ml/server.py running)
     /// </summary>
     public class GreyboxGame : MonoBehaviour
     {
         [Tooltip("All tunable numbers. Changes apply immediately, even mid-fight.")]
         public FightConfig config = new FightConfig();
+
+        [Tooltip("Pace of the Rookie AI (both sides use it). Changes apply immediately.")]
+        public RookieProfile rookieProfile = new RookieProfile();
 
         public string fighterName = "fighter_1";
         public string[] displayNames = { "You", "Rookie" };
@@ -32,6 +36,8 @@ namespace FightTrainer.Game
         public KeyboardInput KeyboardSource { get; private set; }
         public RookieAI RookieForPlayerSlot { get; private set; }
         public RookieAI RookieOpponent { get; private set; }
+        /// <summary>The trained model for your fighter (falls back to the Rookie until trained).</summary>
+        public MLBrain Brain { get; private set; }
         public TrainingRecorder Recorder { get; private set; }
         public bool Paused { get; private set; }
         public bool SlowMotion { get; private set; }
@@ -71,8 +77,9 @@ namespace FightTrainer.Game
         {
             Recorder = new TrainingRecorder();
             KeyboardSource = new KeyboardInput();
-            RookieForPlayerSlot = new RookieAI(1000);
-            RookieOpponent = new RookieAI(2000);
+            RookieForPlayerSlot = new RookieAI(1000, rookieProfile);
+            RookieOpponent = new RookieAI(2000, rookieProfile);
+            Brain = new MLBrain(fighterName, RookieForPlayerSlot, 3000);
             inputs[0] = KeyboardSource;
             inputs[1] = RookieOpponent;
 
@@ -93,6 +100,7 @@ namespace FightTrainer.Game
         private void OnDisable()
         {
             Recorder.End();
+            if (Brain != null) Brain.Dispose();
         }
 
         private void BuildScene()
@@ -243,10 +251,20 @@ namespace FightTrainer.Game
 
             if (kb.tabKey.wasPressedThisFrame)
             {
-                bool toAI = inputs[0] == KeyboardSource;
-                if (toAI) Recorder.End();
-                inputs[0] = toAI ? (IInputSource)RookieForPlayerSlot : KeyboardSource;
-                displayNames[0] = toAI ? "Rookie (P1)" : "You";
+                // You -> Trained brain -> Rookie -> You
+                if (inputs[0] == KeyboardSource) { Recorder.End(); inputs[0] = Brain; displayNames[0] = "Your fighter"; }
+                else if (inputs[0] == Brain) { inputs[0] = RookieForPlayerSlot; displayNames[0] = "Rookie (P1)"; }
+                else { inputs[0] = KeyboardSource; displayNames[0] = "You"; }
+            }
+
+            if (kb.tKey.wasPressedThisFrame)
+            {
+                if (Recorder.IsRecording)
+                {
+                    Recorder.End();
+                    Debug.Log("[Greybox] Recording saved: " + Recorder.FilePath + " (" + Recorder.SampleCount + " samples)");
+                }
+                Brain.RequestTraining();
             }
 
             if (kb.rKey.wasPressedThisFrame)

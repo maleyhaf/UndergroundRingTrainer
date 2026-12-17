@@ -91,7 +91,7 @@ Imitation can only be as good as the trainer. Post-MVP, reinforcement learning (
 
 * **Engine:** Unity 6 (6000.4), URP 2D, new Input System
 * **Platform:** PC first (Windows), keyboard or controller
-* **ML:** Python + PyTorch, served locally with FastAPI over WebSockets *(planned)*
+* **ML:** Python + PyTorch, served locally with FastAPI over WebSockets (`ml/`)
 * **Architecture:**
   * The fight simulation is **plain C# with no Unity dependency**, deterministic, at a fixed **60 ticks per second**, so fights can run headless for tests and fast ML training
   * Every fighter is driven through one interface (`IInputSource`): keyboard, Rookie AI, and later the ML brain and Take Over are all just different "button pressers"
@@ -100,7 +100,7 @@ Imitation can only be as good as the trainer. Post-MVP, reinforcement learning (
 
 ## Milestones
 
-### ✅ Milestone 0 — Greybox (current)
+### ✅ Milestone 0 — Greybox
 Two coloured rectangles boxing under the real rules. No art, ML, money or menus.
 
 - [x] Movement and fighter state machine
@@ -111,11 +111,11 @@ Two coloured rectangles boxing under the real rules. No art, ML, money or menus.
 - [x] Boxing-style rounds: 3 × 60s, HP carries over, KO, judge decision, corner break
 - [x] 2D ring: circling, guard angles, ropes and corners, ring-control metrics, top-down minimap
 - [x] Training recorder: writes (situation, button) pairs to `Recordings/*.jsonl`
-- [ ] Playtest and tune the numbers
+- [x] Playtest and tune the numbers
 
-### 🔜 Milestone 1 — The Brain
-- [ ] Python ML server + MLP trained on recorded Show sessions
-- [ ] Unity ↔ Python WebSocket connection; the fighter fights with its trained model
+### ✅ Milestone 1 — The Brain
+- [x] Python ML server + MLP trained on recorded Show sessions (`ml/`, see [`ml/README.md`](ml/README.md))
+- [x] Unity ↔ Python WebSocket connection; the fighter fights with its trained model (press T to train, Tab to watch it)
 
 ### 🔜 Milestone 2 — The Gym
 - [ ] Spar mode (you vs your fighter, 👍 / 👎 feedback)
@@ -144,7 +144,8 @@ Drills, Shouts from the corner, "Learned From" replay tags, Brain View, multiple
 | Space | Dodge |
 | M | Minimap size (normal / large / hidden) |
 | R | Start / stop recording training data |
-| Tab | Hand your side to the AI (watch AI vs AI) |
+| T | Train the brain on your recordings (needs `python server.py` running in `ml/`) |
+| Tab | Who drives your fighter: you → trained brain → Rookie AI |
 | F1 / F2 / P | Debug overlay / slow motion / pause |
 | F5 | New fight |
 

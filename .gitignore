@@ -69,3 +69,8 @@ crashlytics-build.properties
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python brain (ml/)
+/ml/.venv/
+/ml/models/
+__pycache__/

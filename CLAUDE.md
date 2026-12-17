@@ -11,7 +11,8 @@ Rookie AI reference: `Docs/rookie_ai.md` (keep in sync with `Input/RookieAI.cs`)
   use `UnityEngine.InputSystem.Keyboard.current`, never `UnityEngine.Input`.
 - **PC first** (Windows, keyboard + controller). Mobile is not a goal for now; if it ever happens, the
   brain moves inside Unity (Inference Engine) instead of the Python server (PDD §7, §11).
-- ML later: Python FastAPI + PyTorch MLP over WebSockets (PDD §11). Not built yet.
+- ML: `ml/` holds the Python brain (PyTorch MLP, behavior cloning) and a local FastAPI WebSocket
+  server (`python server.py`, ws://127.0.0.1:8765/ws). Setup and usage: `ml/README.md`.
 
 ## Current milestone: Milestone 0 — greybox
 Two coloured rectangles fight under the real rules on a square ring (2D, seen from above),
@@ -27,7 +28,13 @@ Done when:
 6. [x] Boxing-style rounds: 3 × 60s, HP carries over, KO anytime, judge decision, corner break
 7. [x] Recorder writes (state, button) pairs to `Recordings/*.jsonl` (format v2)
 8. [x] 2D ring: circling, turn rates, guard arc + Angle Hits, ropes/corners, ring metrics, minimap
-9. [ ] Playtest in Unity and tune numbers in `FightConfig`
+9. [x] Playtest in Unity and tune numbers in `FightConfig`
+
+## Milestone 1 — the brain (built, needs a first run in Unity)
+- `Input/MLBrain.cs`: IInputSource that sends StateEncoder output to the server, samples a button
+  from the returned probabilities (seeded), falls back to the Rookie when offline/untrained.
+- Protocol: hello / act (state -> 11 probabilities) / train (retrain from `Recordings/`, hot-swap).
+- Changing features or actions: bump `StateEncoder.Version` AND `SUPPORTED_VERSION` in `ml/brain/data.py`.
 
 ## Architecture rules (keep these)
 - **Fixed 60 ticks/second, separate from rendering.** `GreyboxGame.Update` accumulates time and
@@ -49,15 +56,15 @@ Done when:
 ## Folder map
 - `Core/` FighterAction, FightConfig (+MoveData), Fighter (state), FightEvent, FightSim (the tick), Vec2
 - `Rounds/` FightMatch (rounds, KO, corner break, result), JudgeScorer (10-point must, ring-control tiebreak)
-- `Input/` IInputSource, KeyboardInput, RookieAI
+- `Input/` IInputSource, KeyboardInput, RookieAI, MLBrain (plain C#, no UnityEngine)
 - `Training/` StateEncoder (ML input vector v2, 51 floats), TrainingRecorder (JSONL)
 - `Game/` GreyboxGame (loop + hotkeys + ring scenery), FighterView (box visuals with depth), FightHud (IMGUI HUD + minimap), GreyboxArt, GreyboxBootstrap
 - `Debug/` DebugOverlay (F1: hitboxes, states, frame counters, AI decisions)
 
 ## Controls (greybox)
 WASD move around the ring (double-tap or Shift = dash) · J jab · K heavy · L block (hold) · Space dodge ·
-M minimap · F1 debug · F2 slow-mo · P pause · R record · Tab AI vs AI · F5 new fight
+M minimap · R record · T train brain · Tab you / brain / rookie · F1 debug · F2 slow-mo · P pause · R record · Tab AI vs AI · F5 new fight
 
 ## Next milestones (from PDD §14)
-Python ML server + MLP → Unity↔Python WebSocket → Spar mode → Take Over (ControlArbiter) →
+Spar mode → Take Over (ControlArbiter) →
 Habit Report → real UI screens → fight loop + money.

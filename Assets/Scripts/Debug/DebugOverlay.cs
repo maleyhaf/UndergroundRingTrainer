@@ -89,7 +89,10 @@ namespace FightTrainer.DebugTools
                                (opp.mode == FighterMode.Block && !sim.InsideGuard(opp, f) ? "  · OUTSIDE THEIR GUARD" : "");
                 IInputSource src = game.inputs[i];
                 RookieAI ai = src as RookieAI;
-                string brain = ai != null ? "AI: " + ai.LastDecision + " (" + ai.LastReason + ")" : "you: " + f.attemptedAction;
+                MLBrain ml = src as MLBrain;
+                string brain = ai != null ? "AI [" + ai.CurrentPhase.ToString().ToUpper() + "]: " + ai.LastDecision + " (" + ai.LastReason + ")"
+                             : ml != null ? "BRAIN: " + ml.LastDecision + " (" + ml.LastReason + ")"
+                             : "you: " + f.attemptedAction;
 
                 Vector3 head = cam.WorldToScreenPoint(GreyboxGame.RingToWorld(f.pos, h + 0.15f));
                 GUI.Label(new Rect(head.x - 180, Screen.height - head.y - 60, 360, 60), state + "\n" + extra + "\n" + brain, label);
